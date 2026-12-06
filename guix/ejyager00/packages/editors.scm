@@ -13,14 +13,14 @@
 (define-public fresh-editor
   (package
     (name "fresh-editor")
-    (version "0.5.8")
+    (version "0.5.10")
     (source
      (origin
        (method url-fetch)
        (uri (string-append "https://github.com/sinelaw/fresh/releases/download/v"
                            version "/fresh-editor-x86_64-unknown-linux-gnu.tar.xz"))
        (file-name (string-append name "-" version ".tar.xz"))
-       (sha256 (base32 "1nj5ipliqni78kg01wb5hr4kn8slqqscj9ff8nhsjlhv97z8f9qq"))))
+       (sha256 (base32 "0p5g8ih6n749jc4qnly7v7m16nhl1l1igw98vin60sra7fvl39vy"))))
     (build-system binary-build-system)
     (supported-systems '("x86_64-linux"))
     (arguments
