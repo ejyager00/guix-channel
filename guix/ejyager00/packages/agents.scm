@@ -47,6 +47,38 @@ models.  This package repackages the upstream static binary directly,
 bypassing the self-updating launcher that the official installer sets up.")
     (license (nonfree:nonfree "https://dev.meta.ai"))))
 
+(define-public antigravity-cli
+  (package
+    (name "antigravity-cli")
+    (version "1.5.30-6546581994995712")
+    (source
+     ;; Version comes from the installer's manifest at
+     ;; https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64_musl.json
+     ;; The musl build is static; the glibc one would need patchelf.
+     (origin
+       (method url-fetch)
+       (uri (string-append
+             "https://storage.googleapis.com/antigravity-public/antigravity-cli/"
+             version "/linux-x64-musl/cli_linux_x64_musl.tar.gz"))
+       (file-name (string-append name "-" version ".tar.gz"))
+       (sha256
+        (base32 "0y3mqsmxrsgp8q9i589p9nrq1w6pwfsijcxf2s9p9834saf1magc"))))
+    (build-system binary-build-system)
+    (arguments
+     (list
+      #:strip-binaries? #f
+      #:validate-runpath? #f
+      ;; Upstream's installer names the command agy.
+      #:install-plan #~'(("antigravity" "bin/agy"))))
+    (supported-systems '("x86_64-linux"))
+    (home-page "https://antigravity.google/product/antigravity-cli")
+    (synopsis "Terminal coding agent from Google")
+    (description
+     "Antigravity CLI (@command{agy}) is the terminal interface to Google's
+Antigravity agent platform, succeeding Gemini CLI.  This package repackages
+the upstream static binary, bypassing the installer's self-updater.")
+    (license (nonfree:nonfree "https://antigravity.google"))))
+
 (define-public herdr
   (package
     (name "herdr")
