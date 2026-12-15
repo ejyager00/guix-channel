@@ -2,6 +2,7 @@
   #:use-module (guix packages)
   #:use-module (guix download)
   #:use-module (guix gexp)
+  #:use-module (gnu packages gcc)
   #:use-module ((guix licenses) #:prefix license:)
   #:use-module ((nonguix licenses) #:prefix nonfree:)
   #:use-module (nonguix build-system binary))
@@ -112,3 +113,52 @@ for input, keeps sessions alive in a background server, and exposes a socket
 API that agents can use to drive it.  This package repackages the upstream
 prebuilt static binary.")
     (license license:asl2.0)))
+
+(define-public t3code
+  (package
+    (name "t3code")
+    (version "0.1.16")
+    (source
+     ;; The headless server/CLI build, not the Electron .deb/AppImage: it
+     ;; serves the web client for use in an ordinary browser.
+     (origin
+       (method url-fetch)
+       (uri (string-append "https://github.com/pingdotgg/t3code/releases/download/v"
+                           version "/t3-" version "-linux-x64.tar.gz"))
+       (sha256
+        (base32 "1jhksj0s8hi21gqqk60qa6i4lqrxpkfy4a6kzzynq4j0lvrpxfpi"))))
+    (build-system binary-build-system)
+    (arguments
+     (list
+      ;; t3 is a Node single-executable application: stripping would drop
+      ;; the .note.node.sea payload.  The bundled node_modules carry many
+      ;; prebuilt addons (including musl and arm64 ones) that are dlopened
+      ;; into the already-patched process, so don't validate their RUNPATHs.
+      #:strip-binaries? #f
+      #:validate-runpath? #f
+      #:patchelf-plan
+      #~`(("t3" ("gcc" ("out" "/share/t3code/lib")))
+          ("resource-monitor/linux-x64/t3-resource-monitor"))
+      #:install-plan #~'(("." "share/t3code/"))
+      #:phases
+      #~(modify-phases %standard-phases
+          (add-after 'install 'symlink-binary
+            (lambda _
+              ;; t3 finds client/ and node_modules/ next to its real path
+              ;; (/proc/self/exe), so a plain symlink is enough.
+              (mkdir-p (string-append #$output "/bin"))
+              (symlink (string-append #$output "/share/t3code/t3")
+                       (string-append #$output "/bin/t3")))))))
+    (inputs (list `(,gcc "lib")))
+    (supported-systems '("x86_64-linux"))
+    (home-page "https://t3.codes")
+    (synopsis "Web GUI for coding agents")
+    (description
+     "T3 Code is a front end for coding agents such as Codex and Claude Code
+that works with existing agent subscriptions, shows reviewable diffs, and runs
+commands in your projects.  This package provides the @command{t3} server and
+CLI, which serves the web interface for use in a browser; it does not include
+the Electron desktop app.  It repackages the upstream prebuilt release.")
+    ;; T3 Code itself is MIT; the bundled prebuilt node_modules carry their
+    ;; own licenses.
+    (license license:expat)))
