@@ -3,6 +3,7 @@
   #:use-module (guix download)
   #:use-module (guix gexp)
   #:use-module (gnu packages gcc)
+  #:use-module (gnu packages virtualization)
   #:use-module ((guix licenses) #:prefix license:)
   #:use-module ((nonguix licenses) #:prefix nonfree:)
   #:use-module (nonguix build-system binary))
@@ -162,3 +163,61 @@ the Electron desktop app.  It repackages the upstream prebuilt release.")
     ;; T3 Code itself is MIT; the bundled prebuilt node_modules carry their
     ;; own licenses.
     (license license:expat)))
+
+(define-public codex
+  (package
+    (name "codex")
+    (version "0.177.4")
+    (source
+     ;; The full "package" layout, not the bare codex-<target> binary: the
+     ;; background app-server daemon (what lets several TUI sessions share
+     ;; one server) copies its install from the directory holding
+     ;; codex-package.json next to the canonical bin/codex, and refuses to
+     ;; start without one.  Everything is static musl except the optional
+     ;; voice host, which is glibc-linked and left untouched (unused).
+     (origin
+       (method url-fetch)
+       (uri (string-append "https://github.com/openai/codex/releases/download/rust-v"
+                           version "/codex-package-x86_64-unknown-linux-musl.tar.gz"))
+       (sha256
+        (base32 "1sa86aqvv9k1m8wzc4s62s9whbk6n5w16al49yqx8bjkf4fca8sp"))))
+    (build-system binary-build-system)
+    (arguments
+     (list
+      ;; The daemon hashes the package tree and checks the bundled bwrap's
+      ;; digest, so the files must stay byte-for-byte as shipped.
+      #:strip-binaries? #f
+      #:validate-runpath? #f
+      #:install-plan #~'(("." "libexec/codex/"))
+      #:phases
+      #~(modify-phases %standard-phases
+          (replace 'unpack
+            ;; The tarball has several top-level entries; the stock unpack
+            ;; would descend into the first directory (bin/).
+            (lambda* (#:key source #:allow-other-keys)
+              (mkdir "codex")
+              (invoke "tar" "-xzf" source "-C" "codex")
+              (chdir "codex")))
+          ;; Only the unused glibc voice libs would land in it, and it would
+          ;; collide in the profile.
+          (delete 'make-dynamic-linker-cache)
+          (add-after 'install 'symlink-binary
+            (lambda _
+              ;; Codex locates its package from /proc/self/exe, so a
+              ;; symlink keeps the layout out of the profile root.
+              (mkdir-p (string-append #$output "/bin"))
+              (symlink (string-append #$output "/libexec/codex/bin/codex")
+                       (string-append #$output "/bin/codex")))))))
+    ;; Codex warns on every start unless bwrap is on PATH; it then prefers
+    ;; the system one over codex-resources/bwrap.
+    (propagated-inputs (list bubblewrap))
+    (supported-systems '("x86_64-linux"))
+    (home-page "https://github.com/openai/codex")
+    (synopsis "AI coding agent from OpenAI")
+    (description
+     "Codex CLI is a terminal coding agent from OpenAI.  This package
+repackages the upstream prebuilt static release in its complete package
+layout (with @command{codex-exec-server}, @command{codex-code-mode-host}, a
+bundled @command{rg} and @command{bwrap}), which the shared background
+app-server daemon requires.")
+    (license license:asl2.0)))
