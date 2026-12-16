@@ -16,7 +16,7 @@
 (define-public muse-code
   (package
     (name "muse-code")
-    (version "1.4.28-R10562.1")
+    (version "1.5.0-R11039.1")
     (source
      ;; Version and checksum come from the release manifest that the channel
      ;; document https://api.meta.ai/muse-code/channels/muse-stable points to.
@@ -28,7 +28,7 @@
              "?channel=muse&version=" version "&file=muse-x86-linux"))
        (file-name "muse")
        (sha256
-        (base32 "00j27lqcvvy1mrysy2a60jf0h6wr69b1dlbakgfw6a1r9ds80w4q"))))
+        (base32 "13a2819aps2adzi16hzkfm4pbzbw4p64484svcq5yijs0v8h3fkx"))))
     (build-system binary-build-system)
     (arguments
      (list
