@@ -41,6 +41,10 @@
             (lambda _
               (chmod (string-append #$output "/bin/muse") #o555))))))
     (supported-systems '("x86_64-linux"))
+    (properties
+     '((release-manifest
+        (url . "https://api.meta.ai/muse-code/channels/muse-stable")
+        (field "version"))))
     (home-page "https://dev.meta.ai")
     (synopsis "AI coding agent from Meta")
     (description
@@ -73,6 +77,12 @@ bypassing the self-updating launcher that the official installer sets up.")
       ;; Upstream's installer names the command agy.
       #:install-plan #~'(("antigravity" "bin/agy"))))
     (supported-systems '("x86_64-linux"))
+    (properties
+     ;; The manifest's "version" omits the build id; its URL has both.
+     '((release-manifest
+        (url . "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64_musl.json")
+        (field "url")
+        (version-regexp . "/antigravity-cli/([^/]+)/"))))
     (home-page "https://antigravity.google/product/antigravity-cli")
     (synopsis "Terminal coding agent from Google")
     (description
@@ -152,6 +162,11 @@ prebuilt static binary.")
                        (string-append #$output "/bin/t3")))))))
     (inputs (list `(,gcc "lib")))
     (supported-systems '("x86_64-linux"))
+    (properties
+     '((release-manifest
+        (url . "https://api.github.com/repos/pingdotgg/t3code/releases/latest")
+        (field "tag_name")
+        (version-regexp . "^v(.+)$"))))
     (home-page "https://t3.codes")
     (synopsis "Web GUI for coding agents")
     (description
@@ -212,6 +227,11 @@ the Electron desktop app.  It repackages the upstream prebuilt release.")
     ;; the system one over codex-resources/bwrap.
     (propagated-inputs (list bubblewrap))
     (supported-systems '("x86_64-linux"))
+    (properties
+     '((release-manifest
+        (url . "https://api.github.com/repos/openai/codex/releases/latest")
+        (field "tag_name")
+        (version-regexp . "^rust-v(.+)$"))))
     (home-page "https://github.com/openai/codex")
     (synopsis "AI coding agent from OpenAI")
     (description

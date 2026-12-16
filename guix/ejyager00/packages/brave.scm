@@ -130,5 +130,10 @@
      "Brave Origin is a build of the Brave browser with Brave's own services,
 telemetry, rewards, wallet and AI features removed.  This package installs the
 official upstream Linux binary.")
+    (properties
+     '((release-manifest
+        (url . "https://api.github.com/repos/brave/brave-browser/releases/latest")
+        (field "tag_name")
+        (version-regexp . "^v(.+)$"))))
     (home-page "https://brave.com/origin/")
     (license (nonfree "https://brave.com/terms-of-use/"))))
