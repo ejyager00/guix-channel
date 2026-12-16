@@ -5,6 +5,7 @@
   #:use-module (guix build-system pyproject)
   #:use-module ((guix licenses) #:prefix license:)
   #:use-module (gnu packages check)
+  #:use-module (gnu packages nss)
   #:use-module (gnu packages python-build)
   #:use-module (gnu packages python-crypto)
   #:use-module (gnu packages python-web)
@@ -13,7 +14,7 @@
 (define-public ccburn
   (package
     (name "ccburn")
-    (version "0.8.0")
+    (version "0.9.0")
     (source
      ;; The PyPI sdist omits tests/conftest.py, so fetch the tag.
      (origin
@@ -23,7 +24,7 @@
              (commit (string-append "v" version))))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "1gadc8pd3j8agwcsashyn5j47m707z0z1jc5q598a13b0v5ipa95"))))
+        (base32 "0anynvyzpjj02id7z4pclcsm0sppp9lg0ayq71kgk0xycwcql1wq"))))
     (build-system pyproject-build-system)
     (arguments
      (list
@@ -34,8 +35,14 @@
             ;; dependency now), so sanity-check rejects typer[all].
             (lambda _
               (substitute* "pyproject.toml"
-                (("typer\\[all\\]") "typer")))))))
-    (native-inputs (list python-pytest python-setuptools))
+                (("typer\\[all\\]") "typer"))))
+          (add-before 'check 'set-home
+            ;; The JSON output tests write state under ~/.ccburn.
+            (lambda _
+              (setenv "HOME" "/tmp"))))))
+    ;; The app builds its TLS context from certifi at startup, so the JSON
+    ;; output tests need a CA bundle even though they make no requests.
+    (native-inputs (list nss-certs-for-test python-pytest python-setuptools))
     ;; ccburn calls plotext's clear_figure/clear_data/clear_color, which
     ;; plotext 6 removed; Guix's python-plotext is 5.x.
     (propagated-inputs
