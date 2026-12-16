@@ -16,19 +16,20 @@
   ;; It leaves the revision alone, so bump that by hand.
   (package
     (name "porter")
-    (version (git-version "0.1.0" "2" "183635fbb75cc7e942f25847ad1b3528e60032c7"))
+    (version (git-version "0.1.0" "3" "23e7e71902bc909b005f64d02876184c82f07298"))
     (source
      (origin
        (method git-fetch)
        (uri (git-reference
              (url "https://github.com/ejyager00/porter")
-             (commit "183635fbb75cc7e942f25847ad1b3528e60032c7")))
+             (commit "23e7e71902bc909b005f64d02876184c82f07298")))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "0hpq7j8w3lc5l407m9d6xvk4hp84f22mwzrd01hk7hbvmpf5747h"))))
+        (base32 "18q1x757hbx06bjfxxjc5c03fs38s5xif36r6klb8hb0qdzzhfch"))))
     (build-system meson-build-system)
-    ;; The end-to-end tests (scripts/*-tests.sh) need a headless sway;
-    ;; meson defines no tests of its own.
+    ;; meson's `units' test (GLib-only unit tests) runs in the check phase.
+    ;; The end-to-end tests (scripts/*-tests.sh) need a headless sway and
+    ;; are not run here.
     (native-inputs (list `(,glib "bin") pkg-config))
     (inputs (list glib gtk gtk4-layer-shell json-glib linux-pam))
     (properties '((git-head . "master")))
