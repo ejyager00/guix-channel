@@ -16,16 +16,16 @@
   ;; It leaves the revision alone, so bump that by hand.
   (package
     (name "porter")
-    (version (git-version "0.1.0" "1" "5e546294c8cced67dcb3ca82707c18462e9fab08"))
+    (version (git-version "0.1.0" "2" "183635fbb75cc7e942f25847ad1b3528e60032c7"))
     (source
      (origin
        (method git-fetch)
        (uri (git-reference
              (url "https://github.com/ejyager00/porter")
-             (commit "5e546294c8cced67dcb3ca82707c18462e9fab08")))
+             (commit "183635fbb75cc7e942f25847ad1b3528e60032c7")))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "0ik9ckqqdh9frzfix0wxnj93a1hfwgb0i9i27b0s2jdjjkb9khs4"))))
+        (base32 "0hpq7j8w3lc5l407m9d6xvk4hp84f22mwzrd01hk7hbvmpf5747h"))))
     (build-system meson-build-system)
     ;; The end-to-end tests (scripts/*-tests.sh) need a headless sway;
     ;; meson defines no tests of its own.
