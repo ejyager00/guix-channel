@@ -182,7 +182,7 @@ the Electron desktop app.  It repackages the upstream prebuilt release.")
 (define-public codex
   (package
     (name "codex")
-    (version "0.178.0")
+    (version "0.179.0")
     (source
      ;; The full "package" layout, not the bare codex-<target> binary: the
      ;; background app-server daemon (what lets several TUI sessions share
@@ -195,7 +195,7 @@ the Electron desktop app.  It repackages the upstream prebuilt release.")
        (uri (string-append "https://github.com/openai/codex/releases/download/rust-v"
                            version "/codex-package-x86_64-unknown-linux-musl.tar.gz"))
        (sha256
-        (base32 "0kd8fy9s60mp93qjfj0w612mvdcas9sz8wyj4a9nqj5s33b2cdj9"))))
+        (base32 "1kxk3v7p6whkyfvfmzfivzb0xkvg1f7zp1k9qda6v6wra88xsns1"))))
     (build-system binary-build-system)
     (arguments
      (list
