@@ -2,7 +2,11 @@
   #:use-module (guix packages)
   #:use-module (guix git-download)
   #:use-module (guix gexp)
+  #:use-module (guix download)
   #:use-module (guix build-system pyproject)
+  #:use-module (nonguix build-system binary)
+  #:use-module ((nonguix licenses) #:prefix nonfree:)
+  #:use-module (gnu packages bash)
   #:use-module ((guix licenses) #:prefix license:)
   #:use-module (gnu packages check)
   #:use-module (gnu packages nss)
@@ -56,3 +60,57 @@ limits has been used, as a live terminal burn-up chart, a one-line summary for
 status bars, or JSON.  It reads the OAuth credentials Claude Code stores in
 @file{~/.claude/.credentials.json} and queries Anthropic's usage endpoint.")
     (license license:expat)))
+
+;; Ported from the panther channel (px packages ai), by Franz Geffke.
+(define-public claude-code
+  (package
+    (name "claude-code")
+    (version "2.1.348")
+    (source
+     (origin
+       (method url-fetch)
+       (uri (string-append
+             "https://github.com/anthropics/claude-code/releases/download/v"
+             version "/claude-linux-x64.tar.gz"))
+       (file-name (string-append name "-" version "-linux-x64.tar.gz"))
+       (sha256
+        (base32 "0bdlrwgrq1b71z6qqg4cm1m0295fkwjsfccqi6pyhmynlbclzbfb"))))
+    (build-system binary-build-system)
+    (arguments
+     (list
+      ;; A Bun single-file executable: the JS bundle is appended to the ELF,
+      ;; so stripping it would cut the program off.
+      #:strip-binaries? #f
+      #:validate-runpath? #f
+      #:patchelf-plan #~'(("claude" ()))
+      #:install-plan #~'(("claude" "bin/claude-unwrapped"))
+      #:phases
+      #~(modify-phases %standard-phases
+          (add-after 'install 'create-wrapper
+            (lambda* (#:key inputs #:allow-other-keys)
+              (let ((wrapper (string-append #$output "/bin/claude")))
+                (call-with-output-file wrapper
+                  (lambda (port)
+                    (format port "#!~a
+export DISABLE_AUTOUPDATER=1
+export DISABLE_INSTALLATION_CHECKS=1
+exec ~a \"$@\"
+"
+                            (search-input-file inputs "bin/bash")
+                            (string-append #$output "/bin/claude-unwrapped"))))
+                (chmod wrapper #o755)))))))
+    (inputs (list bash-minimal))
+    (supported-systems '("x86_64-linux"))
+    (properties
+     '((release-manifest
+        (url . "https://api.github.com/repos/anthropics/claude-code/releases/latest")
+        (field "tag_name")
+        (version-regexp . "^v(.+)$"))))
+    (home-page "https://github.com/anthropics/claude-code")
+    (synopsis "Claude AI assistant for the terminal")
+    (description
+     "Claude Code is an agentic coding tool that lives in your terminal.
+It can understand your codebase, edit files, run terminal commands, and
+handle entire workflows.  This package disables auto-updates.")
+    (license
+     (nonfree:nonfree "https://code.claude.com/docs/en/legal-and-compliance"))))
