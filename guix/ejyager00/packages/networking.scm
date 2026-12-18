@@ -19,7 +19,7 @@
 (define-public tailscale
   (package
     (name "tailscale")
-    (version "1.104.5")
+    (version "1.106.7")
     (source
      (origin
        (method go-fetch-vendored)
@@ -27,9 +27,14 @@
              (url "https://github.com/tailscale/tailscale")
              (commit (string-append "v" version))
              (go go-1.27)
-             (sha (base32 "0wwr54km7hri7aa67rickjqlp47yv8h93ds61i2x9h7rxq2jkbka"))))
+             ;; Upstream wants 1.27.4; Guix has 1.27.3.  Drop once it doesn't.
+             (go-directive "1.27.3")
+             (sha (base32 "0m4ybcgmmkkpjgkfx7vij11hn26w7s26h66hpc7dkjp1zs84zwfi"))))
+       ;; Versioned, so a bump with a stale sha256 fails with a hash
+       ;; mismatch instead of silently reusing the old vendored tarball.
+       (file-name (string-append "tailscale-" version))
        (sha256
-        (base32 "19w2fnygfx171wlyccg18z1dfqgmzm6sb0h6x3dwyzd1n8vi7z9j"))))
+        (base32 "0xifljcn8zxdrdai63n6123nv7rz5nlfrdrvpilfv4ay26dahfpw"))))
     (build-system go-build-system)
     (arguments
      (list
