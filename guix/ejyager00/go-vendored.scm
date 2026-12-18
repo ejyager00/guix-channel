@@ -33,14 +33,20 @@
   ;; rather than globally.
   (go go-git-reference-go (default go-1.26))
   ;; Directory holding go.mod, for repos where it isn't at the root.
-  (subdir go-git-reference-subdir (default #f)))
+  (subdir go-git-reference-subdir (default #f))
+  ;; When set, rewrite go.mod's `go' directive to this version before
+  ;; vendoring: for upstreams that require a newer Go patch release than
+  ;; Guix has.  The rewritten go.mod ships in the tarball, so the build
+  ;; accepts the older toolchain too.
+  (go-directive go-git-reference-go-directive (default #f)))
 
 (define* (go-fetch-vendored uri hash-algorithm hash-value name #:key system)
   (let* ((go (go-git-reference-go uri))
          (subdir (go-git-reference-subdir uri))
+         (go-directive (go-git-reference-go-directive uri))
          (src
           (match uri
-            (($ <go-git-reference> url commit sha _ _)
+            (($ <go-git-reference> url commit sha _ _ _)
              (origin
                (method git-fetch)
                (uri (git-reference
@@ -72,10 +78,11 @@
            ;; in go.mod -- the build sandbox has no writable HOME for sumdb.
            (setenv "GOTOOLCHAIN" "local")
            (setenv "SSL_CERT_DIR" #+(file-append nss-certs "/etc/ssl/certs/"))
-           #$(if subdir
-                 #~(with-directory-excursion #$subdir
-                     (invoke "go" "mod" "vendor"))
-                 #~(invoke "go" "mod" "vendor"))
+           (with-directory-excursion #$(or subdir ".")
+             (when #$go-directive
+               (invoke "go" "mod" "edit"
+                       (string-append "-go=" #$go-directive)))
+             (invoke "go" "mod" "vendor"))
            (invoke "tar" "czvf" #$output
                    "--mtime=@0"
                    "--owner=root:0"
