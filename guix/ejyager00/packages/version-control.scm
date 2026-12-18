@@ -13,14 +13,14 @@
 (define-public gh
   (package
     (name "gh")
-    (version "2.107.0")
+    (version "2.108.0")
     (source
      (origin
        (method url-fetch)
        (uri (string-append "https://github.com/cli/cli/releases/download/v"
                            version "/gh_" version "_linux_amd64.tar.gz"))
        (sha256
-        (base32 "0w5jpfbdgpgjj274g5pmxg0ax44lkgjs93vghg5qrkr3sghpxx9z"))))
+        (base32 "07k9byx4nrbpdy9hmk0cjw23878imkxslca137h2prc7jgchzrq9"))))
     (build-system copy-build-system)
     (arguments
      (list
