@@ -65,7 +65,7 @@ status bars, or JSON.  It reads the OAuth credentials Claude Code stores in
 (define-public claude-code
   (package
     (name "claude-code")
-    (version "2.1.353")
+    (version "2.1.354")
     (source
      (origin
        (method url-fetch)
@@ -74,7 +74,7 @@ status bars, or JSON.  It reads the OAuth credentials Claude Code stores in
              version "/claude-linux-x64.tar.gz"))
        (file-name (string-append name "-" version "-linux-x64.tar.gz"))
        (sha256
-        (base32 "1m6a84wawx054ggwl469yyxw2hjp9yjil37y7f96lhpjv8p4i72v"))))
+        (base32 "1v25c0vpnhb74ha4717bbhb2yyrqhhjs8c0dmr5d0l5542lmjyyb"))))
     (build-system binary-build-system)
     (arguments
      (list
