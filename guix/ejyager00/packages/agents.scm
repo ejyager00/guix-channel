@@ -56,7 +56,7 @@ bypassing the self-updating launcher that the official installer sets up.")
 (define-public antigravity-cli
   (package
     (name "antigravity-cli")
-    (version "1.6.0-6289397793030144")
+    (version "1.6.1-5833254750781440")
     (source
      ;; Version comes from the installer's manifest at
      ;; https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64_musl.json
@@ -68,7 +68,7 @@ bypassing the self-updating launcher that the official installer sets up.")
              version "/linux-x64-musl/cli_linux_x64_musl.tar.gz"))
        (file-name (string-append name "-" version ".tar.gz"))
        (sha256
-        (base32 "0jl7wldfiw4z2c207d71pq7ch19ryw81gfxj80cvzh79pkqph4l9"))))
+        (base32 "1n49rzkfam584g753nx581dkrrpjkb181i04bnm9h4ab5gcj4nqf"))))
     (build-system binary-build-system)
     (arguments
      (list
