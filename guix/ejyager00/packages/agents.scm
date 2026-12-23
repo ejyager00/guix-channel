@@ -8,10 +8,10 @@
   #:use-module ((nonguix licenses) #:prefix nonfree:)
   #:use-module (nonguix build-system binary))
 
-;; Both upstream binaries are statically linked (no ELF interpreter), so
-;; there is nothing to patchelf: install the file and make it executable.
-;; The source is a bare executable, which the unpack phase copies in under
-;; the origin's file-name.
+;; The upstream binary is statically linked (no ELF interpreter), so there is
+;; nothing to patchelf: install the file and make it executable.  The source
+;; is a bare executable, which the unpack phase copies in under the origin's
+;; file-name.
 
 (define-public muse-code
   (package
@@ -56,31 +56,35 @@ bypassing the self-updating launcher that the official installer sets up.")
 (define-public antigravity-cli
   (package
     (name "antigravity-cli")
-    (version "1.6.1-5833254750781440")
+    (version "1.6.3-6436761342181376")
     (source
      ;; Version comes from the installer's manifest at
-     ;; https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64_musl.json
-     ;; The musl build is static; the glibc one would need patchelf.
+     ;; https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json
+     ;; Upstream dropped the static musl build after 1.6.1; this one is
+     ;; dynamically linked, but only against glibc.
      (origin
        (method url-fetch)
        (uri (string-append
              "https://storage.googleapis.com/antigravity-public/antigravity-cli/"
-             version "/linux-x64-musl/cli_linux_x64_musl.tar.gz"))
+             version "/linux-x64/cli_linux_x64.tar.gz"))
        (file-name (string-append name "-" version ".tar.gz"))
        (sha256
-        (base32 "1n49rzkfam584g753nx581dkrrpjkb181i04bnm9h4ab5gcj4nqf"))))
+        (base32 "0za14zbif6pxlkdppjva30jwb88gfmvbmb0x8k9d7l9h2imdx5hq"))))
     (build-system binary-build-system)
     (arguments
      (list
       #:strip-binaries? #f
+      ;; It lists ld-linux-x86-64.so.2 as NEEDED, which the validator rejects
+      ;; although the interpreter already satisfies it.
       #:validate-runpath? #f
+      #:patchelf-plan #~'(("antigravity" ()))
       ;; Upstream's installer names the command agy.
       #:install-plan #~'(("antigravity" "bin/agy"))))
     (supported-systems '("x86_64-linux"))
     (properties
      ;; The manifest's "version" omits the build id; its URL has both.
      '((release-manifest
-        (url . "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64_musl.json")
+        (url . "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json")
         (field "url")
         (version-regexp . "/antigravity-cli/([^/]+)/"))))
     (home-page "https://antigravity.google/product/antigravity-cli")
@@ -88,7 +92,7 @@ bypassing the self-updating launcher that the official installer sets up.")
     (description
      "Antigravity CLI (@command{agy}) is the terminal interface to Google's
 Antigravity agent platform, succeeding Gemini CLI.  This package repackages
-the upstream static binary, bypassing the installer's self-updater.")
+the upstream prebuilt binary, bypassing the installer's self-updater.")
     (license (nonfree:nonfree "https://antigravity.google"))))
 
 (define-public herdr
