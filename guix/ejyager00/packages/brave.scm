@@ -27,7 +27,7 @@
 (define-public brave-origin-bin
   (package
     (name "brave-origin-bin")
-    (version "1.101.67")
+    (version "1.101.68")
     (source
      (origin
        (method url-fetch)
@@ -35,7 +35,7 @@
              "https://github.com/brave/brave-browser/releases/download/v"
              version "/brave-origin_" version "_amd64.deb"))
        (sha256
-        (base32 "11l4dr526kz8y78cmf30ic4pnkln3vrjgnaq1vipads39ma8qjkv"))))
+        (base32 "1kw61k82myhs3i73c2ld236kfwrhdcaa6qb1da8dz10m5r1pynxa"))))
     (build-system chromium-binary-build-system)
     (arguments
      (list
