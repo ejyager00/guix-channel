@@ -15,16 +15,16 @@
   ;; It leaves the revision alone, so bump that by hand.
   (package
     (name "hoi4-game-tracker")
-    (version (git-version "0.1.0" "0" "e2ecbc0cf4208583cf8ec197fa1f9c7d2c596835"))
+    (version (git-version "0.1.0" "1" "c42f7086bdca19e11aae905eb97a728505e388cf"))
     (source
      (origin
        (method git-fetch)
        (uri (git-reference
              (url "https://git.yager.me/eric/hoi4-game-tracker")
-             (commit "e2ecbc0cf4208583cf8ec197fa1f9c7d2c596835")))
+             (commit "c42f7086bdca19e11aae905eb97a728505e388cf")))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "13l9w8gxi6wjnvq8wg0dn8l291dpczydz4rk12iqsvivq7mr6gvx"))))
+        (base32 "0s1z7p99pn2d3naz4fd7kk7xpnpdwg06wl47xql0b8yw84g4723q"))))
     (build-system gnu-build-system)
     (arguments
      (list
