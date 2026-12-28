@@ -5,7 +5,66 @@
   #:use-module (guix build-system go)
   #:use-module ((guix licenses) #:prefix license:)
   #:use-module (gnu packages golang-build)
+  #:use-module (gnu packages golang-web)
   #:use-module (gnu packages golang-xyz))
+
+(define-public go-charm-land-glamour-v2
+  (package
+    (name "go-charm-land-glamour-v2")
+    ;; Glow pins this revision for its shared image cache, which is not part
+    ;; of any glamour release yet.
+    (version "2.0.2-0.20261125143641-1dec67b96dcb")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/charmbracelet/glamour")
+             ;; The commit is not on any branch, so it can only be fetched by
+             ;; its full hash, which 'go-version->git-ref' cannot provide.
+             (commit "1dec67b96dcbdcea86b50a26b9662870a5516811")))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "1yjx1vbr229hsakxm9naa29rwcqbsm1ashs1ragk9m261q2919jb"))
+       (snippet
+        #~(begin
+            (use-modules (guix build utils))
+            ;; Submodule with its own go.mod file.
+            (delete-file-recursively "examples")))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:embed-files #~(list ".*\\.xml")
+      #:import-path "charm.land/glamour/v2"
+      ;; The expected output of these tests is specific to the syntax
+      ;; highlighting of chroma 2.14; Guix has a newer version.
+      #:test-flags
+      #~(list "-skip" (string-join
+                       (list "TestRenderHelpers"
+                             "TestRenderer$/code_block"
+                             "TestRendererIssues/(48|79|107|257)"
+                             "TestTermRenderer"
+                             "TestWithChromaFormatter")
+                       "|"))))
+    (propagated-inputs
+     (list go-charm-land-lipgloss-v2
+           go-github-com-alecthomas-chroma-v2
+           go-github-com-charmbracelet-x-ansi
+           go-github-com-charmbracelet-x-exp-golden
+           go-github-com-charmbracelet-x-exp-slice
+           go-github-com-microcosm-cc-bluemonday
+           go-github-com-srwiley-oksvg
+           go-github-com-srwiley-rasterx
+           go-github-com-yuin-goldmark
+           go-github-com-yuin-goldmark-emoji
+           go-golang-org-x-image
+           go-golang-org-x-text))
+    (home-page "https://charm.land/glamour")
+    (synopsis "Stylesheet-based Markdown rendering for terminals")
+    (description
+     "Glamour renders Markdown documents and templates on ANSI compatible
+terminals.  It supports custom stylesheets and comes with a set of default
+themes.")
+    (license license:expat)))
 
 (define-public go-github-com-caarlos0-env-v11
   (package
