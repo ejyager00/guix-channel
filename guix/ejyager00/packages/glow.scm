@@ -116,6 +116,33 @@ with the XDG Base Directory Specification on Unix, and also provides
 implementations for @code{macOS} and Windows.")
     (license license:expat)))
 
+(define-public go-github-com-srwiley-rasterx
+  (package
+    (name "go-github-com-srwiley-rasterx")
+    (version "0.0.0-20220730225603-2ab79fcdd4ef")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/srwiley/rasterx")
+             (commit (go-version->git-ref version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "1bwb986i3l35yghss002xbbbn4mqg8w9dbvib55s2zvyy89r4ygx"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/srwiley/rasterx"))
+    (propagated-inputs
+     (list go-golang-org-x-image))
+    (home-page "https://github.com/srwiley/rasterx")
+    (synopsis "Path stroking and filling rasterizer for Go")
+    (description
+     "Rasterx is an anti-aliased rasterizer implementing path stroking
+functions capable of SVG 2.0 compliant @samp{arc} joins and explicit loop
+closing.")
+    (license license:bsd-3)))
+
 (define-public glow
   (package
     (name "glow")
