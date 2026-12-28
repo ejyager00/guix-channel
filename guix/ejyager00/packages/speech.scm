@@ -84,36 +84,35 @@ speech uses for grapheme-to-phoneme conversion.")
 (define-public python-kokoro-onnx
   (package
     (name "python-kokoro-onnx")
-    (version "0.6.1")
+    (version "0.7.0")
     (source
      (origin
        (method url-fetch)
        (uri (pypi-uri "kokoro_onnx" version))
        (sha256
-        (base32 "0daf54gbpn0hjjq4rxfs803j9bgxmslrk6d9i08gfx9psmnvdgbv"))))
+        (base32 "0cajbh9sx1frdxz5k10qy09g3bs5wblpf1nkyappz70b93gib4ag"))))
     (build-system pyproject-build-system)
     (arguments
      (list
-      #:tests? #f                       ;no test suite in the sdist
       #:phases
       #~(modify-phases %standard-phases
           (add-after 'unpack 'use-guix-espeak-ng
-            ;; espeakng-loader only ships a bundled prebuilt libespeak-ng;
-            ;; point the defaults at Guix's espeak-ng instead.  An explicit
-            ;; EspeakConfig still overrides them.
+            ;; espeakng-loader only ships a bundled prebuilt libespeak-ng.
+            ;; Without it upstream falls back to ctypes.util.find_library,
+            ;; which cannot see store paths, so default to Guix's espeak-ng.
+            ;; PHONEMIZER_ESPEAK_LIBRARY and EspeakConfig still override it.
             (lambda* (#:key inputs #:allow-other-keys)
               (let ((lib (search-input-file inputs "lib/libespeak-ng.so"))
                     (data (search-input-directory inputs
                                                   "share/espeak-ng-data")))
                 (substitute* "src/kokoro_onnx/tokenizer.py"
-                  (("^import espeakng_loader\n") "")
-                  (("espeakng_loader\\.get_data_path\\(\\)")
-                   (format #f "~s" data))
-                  (("espeakng_loader\\.get_library_path\\(\\)")
-                   (format #f "~s" lib)))
+                  (("or config\\.lib_path")
+                   (format #f "or config.lib_path or ~s" lib))
+                  (("data_path = config\\.data_path")
+                   (format #f "data_path = config.data_path or ~s" data)))
                 (substitute* "pyproject.toml"
                   (("^ *\"espeakng-loader[^\"]*\",\n") ""))))))))
-    (native-inputs (list python-hatchling))
+    (native-inputs (list python-hatchling python-pytest))
     (inputs (list espeak-ng))
     (propagated-inputs
      (list `(,onnxruntime "python") python-numpy python-phonemizer))
