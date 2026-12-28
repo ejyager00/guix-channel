@@ -8,6 +8,13 @@
   #:use-module (gnu packages golang-web)
   #:use-module (gnu packages golang-xyz))
 
+(define %glow-import-path "charm.land/glow/v3")
+
+;; The Go modules below are packaged only for Glow, so have 'guix refresh'
+;; follow the versions its go.mod requires instead of their latest releases.
+(define %glow-dependency-properties
+  `((dependent-go-mod . ,%glow-import-path)))
+
 (define-public go-charm-land-glamour-v2
   (package
     (name "go-charm-land-glamour-v2")
@@ -58,6 +65,7 @@
            go-github-com-yuin-goldmark-emoji
            go-golang-org-x-image
            go-golang-org-x-text))
+    (properties %glow-dependency-properties)
     (home-page "https://charm.land/glamour")
     (synopsis "Stylesheet-based Markdown rendering for terminals")
     (description
@@ -83,6 +91,7 @@ themes.")
     (arguments
      (list
       #:import-path "github.com/caarlos0/env/v11"))
+    (properties %glow-dependency-properties)
     (home-page "https://github.com/caarlos0/env")
     (synopsis "Library to parse environment variables into structs")
     (description
@@ -108,6 +117,7 @@ variables into structs.")
      (list
       #:import-path "github.com/charmbracelet/x/editor"
       #:unpack-path "github.com/charmbracelet/x"))
+    (properties %glow-dependency-properties)
     (home-page "https://github.com/charmbracelet/x")
     (synopsis "Open files in an external editor from Go")
     (description
@@ -137,6 +147,7 @@ environment variables.")
       ;; build sandbox's source checkout.
       #:test-flags #~(list "-skip" "TestGitRepoForPath")))
     (propagated-inputs (list go-github-com-sabhiram-go-gitignore))
+    (properties %glow-dependency-properties)
     (home-page "https://github.com/muesli/gitcha")
     (synopsis "Go helpers for working with Git repositories")
     (description
@@ -166,6 +177,7 @@ is part of a Git repository.")
       ;; not the case in the build sandbox.
       #:test-flags #~(list "-skip" "TestConfigLookups|TestDataLookups")))
     (propagated-inputs (list go-github-com-mitchellh-go-homedir))
+    (properties %glow-dependency-properties)
     (home-page "https://github.com/muesli/go-app-paths")
     (synopsis "Platform-specific application paths")
     (description
@@ -196,6 +208,7 @@ implementations for @code{macOS} and Windows.")
      (list go-github-com-srwiley-rasterx
            go-golang-org-x-image
            go-golang-org-x-net))
+    (properties %glow-dependency-properties)
     (home-page "https://github.com/srwiley/oksvg")
     (synopsis "SVG renderer for Go")
     (description
@@ -222,6 +235,7 @@ specification, using @code{rasterx} for rasterization.")
       #:import-path "github.com/srwiley/rasterx"))
     (propagated-inputs
      (list go-golang-org-x-image))
+    (properties %glow-dependency-properties)
     (home-page "https://github.com/srwiley/rasterx")
     (synopsis "Path stroking and filling rasterizer for Go")
     (description
@@ -253,7 +267,7 @@ closing.")
       ;; style/lexer XML assets that glamour embeds via go:embed; Go
       ;; rejects symlinked embed targets as "irregular files".
       #:embed-files #~(list ".*\\.xml")
-      #:import-path "charm.land/glow/v3"
+      #:import-path %glow-import-path
       #:phases
       #~(modify-phases %standard-phases
           ;; The "/v3" import path suffix makes Go name the installed
