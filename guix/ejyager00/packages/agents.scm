@@ -132,7 +132,7 @@ prebuilt static binary.")
 (define-public t3code
   (package
     (name "t3code")
-    (version "0.1.17")
+    (version "0.1.18")
     (source
      ;; The headless server/CLI build, not the Electron .deb/AppImage: it
      ;; serves the web client for use in an ordinary browser.
@@ -141,7 +141,7 @@ prebuilt static binary.")
        (uri (string-append "https://github.com/pingdotgg/t3code/releases/download/v"
                            version "/t3-" version "-linux-x64.tar.gz"))
        (sha256
-        (base32 "0bik7yrv5hnaq4s7gh1aj3sk93xwzr9452371yc4vi6c4ys5ykxz"))))
+        (base32 "1ckmgywyl09hvnszs7lyslkfylbzvfcjyhyvc5hrlcfr3z51gqgh"))))
     (build-system binary-build-system)
     (arguments
      (list
