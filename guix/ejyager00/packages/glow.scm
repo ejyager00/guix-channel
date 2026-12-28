@@ -233,7 +233,7 @@ closing.")
 (define-public glow
   (package
     (name "glow")
-    (version "2.1.2")
+    (version "3.1.0")
     (source
      (origin
        (method git-fetch)
@@ -242,43 +242,49 @@ closing.")
              (commit (string-append "v" version))))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "1ibdg65nk14pfi3bm7h29c2ybari98fqyxm1kw7y6i35nq6y2kgh"))))
+        (base32 "1irfagd6yzr4g5av9g6svxd2dakqa5f2m2p4h2k646mi8mnzmc6c"))))
     (build-system go-build-system)
     (arguments
      (list
       #:install-source? #f
+      #:build-flags
+      #~(list (string-append "-ldflags=-X main.Version=" #$version))
       ;; Needed to include (rather than symlink) the transitive chroma-v2
       ;; style/lexer XML assets that glamour embeds via go:embed; Go
       ;; rejects symlinked embed targets as "irregular files".
       #:embed-files #~(list ".*\\.xml")
-      #:import-path "github.com/charmbracelet/glow/v2"
+      #:import-path "charm.land/glow/v3"
       #:phases
       #~(modify-phases %standard-phases
-          ;; The "/v2" import path suffix makes Go name the installed
-          ;; binary "v2"; rename it to the expected "glow".
+          ;; The "/v3" import path suffix makes Go name the installed
+          ;; binary "v3"; rename it to the expected "glow".
           (add-after 'install 'rename-binary
             (lambda _
               (with-directory-excursion #$output
-                (rename-file "bin/v2" "bin/glow")))))))
+                (rename-file "bin/v3" "bin/glow")))))))
     (native-inputs
-     (list go-github-com-atotto-clipboard
+     (list go-charm-land-bubbles-v2
+           go-charm-land-bubbletea-v2
+           go-charm-land-glamour-v2
+           go-charm-land-lipgloss-v2
+           go-github-com-atotto-clipboard
            go-github-com-caarlos0-env-v11
-           go-github-com-charmbracelet-bubbles
-           go-github-com-charmbracelet-bubbletea
-           go-github-com-charmbracelet-glamour
-           go-github-com-charmbracelet-lipgloss
            go-github-com-charmbracelet-log
+           go-github-com-charmbracelet-ultraviolet
+           go-github-com-charmbracelet-x-ansi
            go-github-com-charmbracelet-x-editor
            go-github-com-dustin-go-humanize
            go-github-com-fsnotify-fsnotify
            go-github-com-mattn-go-runewidth
            go-github-com-mitchellh-go-homedir
+           go-github-com-muesli-cancelreader
            go-github-com-muesli-gitcha
            go-github-com-muesli-go-app-paths
            go-github-com-muesli-mango-cobra
            go-github-com-muesli-reflow
            go-github-com-muesli-roff
            go-github-com-muesli-termenv
+           go-github-com-rivo-uniseg
            go-github-com-sahilm-fuzzy
            go-github-com-spf13-cobra
            go-github-com-spf13-viper
