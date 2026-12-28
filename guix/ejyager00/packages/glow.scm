@@ -116,6 +116,34 @@ with the XDG Base Directory Specification on Unix, and also provides
 implementations for @code{macOS} and Windows.")
     (license license:expat)))
 
+(define-public go-github-com-srwiley-oksvg
+  (package
+    (name "go-github-com-srwiley-oksvg")
+    (version "0.0.0-20221011165216-be6e8873101c")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/srwiley/oksvg")
+             (commit (go-version->git-ref version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0add9sgvgnjlr5admgwj6hq3cwki2c2gjllwyrqkmb74q5izm5lm"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/srwiley/oksvg"))
+    (propagated-inputs
+     (list go-github-com-srwiley-rasterx
+           go-golang-org-x-image
+           go-golang-org-x-net))
+    (home-page "https://github.com/srwiley/oksvg")
+    (synopsis "SVG renderer for Go")
+    (description
+     "Oksvg parses and renders a partial implementation of the SVG 2.0
+specification, using @code{rasterx} for rasterization.")
+    (license license:bsd-3)))
+
 (define-public go-github-com-srwiley-rasterx
   (package
     (name "go-github-com-srwiley-rasterx")
