@@ -3,7 +3,7 @@
 ;;; <upstream-updater> exported from a (guix import ...) module of a pulled
 ;;; channel, so these apply once the channel is in `guix describe'.
 ;;;
-;;; Both updaters are opt-in through package properties:
+;;; The updaters are opt-in through package properties:
 ;;;
 ;;;   (release-manifest
 ;;;    (url . "https://…")              ;JSON document to fetch
@@ -19,19 +19,34 @@
 ;;; for git-fetch packages pinned with `git-version'.  `guix refresh -u'
 ;;; rewrites the commit and hash but not the revision in the enclosing `let':
 ;;; bump that by hand.
+;;;
+;;;   (dependent-go-mod . "charm.land/glow/v3")
+;;;
+;;; for Go modules packaged only for the sake of another one: follow the
+;;; version required by the go.mod of that module's latest release, rather
+;;; than the module's own releases.
+;;;
+;;; Guix tries updaters in alphabetical order, so names must sort before
+;;; "github" to take precedence over it.
 
 (define-module (guix import ejyager00)
   #:use-module (git)
   #:use-module (guix git-download)
+  #:use-module (guix http-client)
   #:use-module (guix import json)
+  #:use-module (guix memoization)
   #:use-module (guix packages)
   #:use-module (guix upstream)
   #:use-module ((guix utils) #:select (string-replace-substring))
   #:use-module (ice-9 match)
   #:use-module (ice-9 regex)
+  #:use-module (ice-9 textual-ports)
   #:use-module (srfi srfi-1)
+  #:use-module (srfi srfi-2)
+  #:use-module (srfi srfi-26)
   #:export (%release-manifest-updater
-            %git-head-updater))
+            %git-head-updater
+            %dependent-go-mod-updater))
 
 
 ;;;
@@ -155,3 +170,87 @@ release manifest (set the release-manifest package property)")
 (set the git-head package property to the branch name)")
    (pred git-head-package?)
    (import import-git-head)))
+
+
+;;;
+;;; dependent-go-mod
+;;;
+
+(define (go-import-path package)
+  (match (memq #:import-path (package-arguments package))
+    ((_ (? string? path) . _) path)
+    (_ #f)))
+
+(define (dependent-go-mod-package? package)
+  (and (assq-ref (package-properties package) 'dependent-go-mod)
+       (go-import-path package)
+       (origin? (package-source package))
+       (git-reference? (origin-uri (package-source package)))))
+
+(define (go-proxy-url module file)
+  ;; The proxy protocol escapes uppercase letters as "!" plus lowercase.
+  (string-append "https://proxy.golang.org/"
+                 (regexp-substitute/global
+                  #f "[A-Z]" module
+                  'pre
+                  (lambda (m)
+                    (string-append "!" (string-downcase (match:substring m))))
+                  'post)
+                 "/" file))
+
+(define latest-go-mod
+  ;; Memoized since several packages usually share a dependent.
+  (memoize
+   (lambda (module)
+     "Return the go.mod of the latest release of MODULE as a string, or #f."
+     (and-let* ((info    (json-fetch (go-proxy-url module "@latest")))
+                (version (assoc-ref info "Version")))
+       (call-with-port (http-fetch
+                        (go-proxy-url module
+                                      (string-append "@v/" version ".mod")))
+         get-string-all)))))
+
+(define (go-mod-requirement go-mod module)
+  "Return the version of MODULE that GO-MOD requires, directly or not,
+without its \"v\" prefix, or #f."
+  (let ((rx (make-regexp (string-append "^[ \t]*(require[ \t]+)?"
+                                        (regexp-quote module)
+                                        "[ \t]+v([^ \t]+)[ \t]*(//.*)?$"))))
+    (any (lambda (line)
+           (and=> (regexp-exec rx line) (cut match:substring <> 2)))
+         (string-split go-mod #\newline))))
+
+(define (go-module-commit module version)
+  "Return the commit of MODULE at VERSION as recorded by the proxy, falling
+back to the conventional tag name."
+  (let* ((info   (json-fetch (go-proxy-url module
+                                           (string-append "@v/v" version
+                                                          ".info"))))
+         (origin (assoc-ref (or info '()) "Origin")))
+    (or (assoc-ref (or origin '()) "Hash")
+        (string-append "v" version))))
+
+(define* (import-dependent-go-mod package #:key version partial-version?)
+  (and-let* (((not version))
+             (dependent (assq-ref (package-properties package)
+                                  'dependent-go-mod))
+             (module    (go-import-path package))
+             (go-mod    (latest-go-mod dependent))
+             (new       (go-mod-requirement go-mod module))
+             (ref       (origin-uri (package-source package))))
+    (upstream-source
+     (version new)
+     (urls (if (string=? new (package-version package))
+               ref
+               (git-reference
+                (inherit ref)
+                (commit (go-module-commit module new)))))
+     (package (package-name package)))))
+
+(define %dependent-go-mod-updater
+  (upstream-updater
+   (name 'dependent-go-mod)
+   (description "Updater for Go modules that follow the version required by
+another module (set the dependent-go-mod package property to its path)")
+   (pred dependent-go-mod-package?)
+   (import import-dependent-go-mod)))
