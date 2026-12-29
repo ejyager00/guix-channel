@@ -40,7 +40,8 @@
   ;; accepts the older toolchain too.
   (go-directive go-git-reference-go-directive (default #f)))
 
-(define* (go-fetch-vendored uri hash-algorithm hash-value name #:key system)
+(define* (go-fetch-vendored uri hash-algorithm hash-value name
+                            #:key (system (%current-system)))
   (let* ((go (go-git-reference-go uri))
          (subdir (go-git-reference-subdir uri))
          (go-directive (go-git-reference-go-directive uri))
@@ -90,5 +91,6 @@
                    "--sort=name"
                    "--hard-dereference"
                    ".")))
+     #:system system
      #:hash hash-value
      #:hash-algo hash-algorithm)))
