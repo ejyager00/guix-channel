@@ -26,7 +26,7 @@
        (uri (string-append
              "https://lookaside.facebook.com/lookaside/muse/download/"
              "?channel=muse&version=" version "&file=muse-x86-linux"))
-       (file-name "muse")
+       (file-name (string-append name "-" version))
        (sha256
         (base32 "1bq9wk6qadj428ixmk64nn1fdxal39is43lc213ihap2lcf22d6d"))))
     (build-system binary-build-system)
@@ -34,7 +34,7 @@
      (list
       #:strip-binaries? #f
       #:validate-runpath? #f
-      #:install-plan #~'(("muse" "bin/"))
+      #:install-plan #~'((#$(string-append name "-" version) "bin/muse"))
       #:phases
       #~(modify-phases %standard-phases
           (add-after 'install 'make-executable
@@ -104,7 +104,7 @@ the upstream prebuilt binary, bypassing the installer's self-updater.")
        (method url-fetch)
        (uri (string-append "https://github.com/ogulcancelik/herdr/releases/download/v"
                            version "/herdr-linux-x86_64"))
-       (file-name "herdr")
+       (file-name (string-append name "-" version))
        (sha256
         (base32 "17cjb6gxh2wna8vv4bil82dz0qflfrpjcckwswc037jaifyfin8l"))))
     (build-system binary-build-system)
@@ -112,7 +112,7 @@ the upstream prebuilt binary, bypassing the installer's self-updater.")
      (list
       #:strip-binaries? #f
       #:validate-runpath? #f
-      #:install-plan #~'(("herdr" "bin/"))
+      #:install-plan #~'((#$(string-append name "-" version) "bin/herdr"))
       #:phases
       #~(modify-phases %standard-phases
           (add-after 'install 'make-executable
@@ -198,6 +198,7 @@ the Electron desktop app.  It repackages the upstream prebuilt release.")
        (method url-fetch)
        (uri (string-append "https://github.com/openai/codex/releases/download/rust-v"
                            version "/codex-package-x86_64-unknown-linux-musl.tar.gz"))
+       (file-name (string-append name "-" version ".tar.gz"))
        (sha256
         (base32 "1chcnw8dqcxgpaknnpd2mncx925x1wsxgfv7wwc5lzdbjb1vrf1c"))))
     (build-system binary-build-system)

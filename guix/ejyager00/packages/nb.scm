@@ -16,6 +16,7 @@
        (uri (git-reference
              (url "https://github.com/xwmx/nb")
              (commit version)))
+       (file-name (git-file-name name version))
        (sha256 (base32 "15pgdc3fy7lis9z8sgi18p0wdmisfr584pc9brhql9mid3ixiaxl"))))
     (build-system copy-build-system)
     (arguments
