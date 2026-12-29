@@ -69,7 +69,8 @@
                 (substitute* '("usr/share/applications/brave-origin.desktop"
                                "usr/share/applications/com.brave.Origin.desktop")
                   (("/usr/bin/brave-origin-stable") exe))
-                (substitute* "usr/share/gnome-control-center/default-apps/brave-origin.xml"
+                (substitute* (string-append "usr/share/gnome-control-center/"
+                                            "default-apps/brave-origin.xml")
                   ((old-exe) exe)))))
           (add-after 'install 'install-icons
             (lambda _
@@ -92,8 +93,9 @@
             (lambda _
               (let* ((bin (string-append #$output "/bin"))
                      (exe (string-append bin "/brave-origin"))
-                     (target (string-append #$output
-                                            "/share/brave.com/brave-origin/brave-origin")))
+                     (target (string-append
+                              #$output
+                              "/share/brave.com/brave-origin/brave-origin")))
                 (mkdir-p bin)
                 (symlink target exe)
                 (wrap-program exe

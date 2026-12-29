@@ -25,7 +25,8 @@
                     '("bin/bookmark" "bin/")
                     '("etc/nb-completion.bash" "share/bash-completion/completions/nb")
                     '("etc/nb-completion.zsh" "share/zsh/site-functions/_nb")
-                    '("etc/nb-completion.fish" "share/fish/vendor_completions.d/nb.fish"))))
+                    '("etc/nb-completion.fish"
+                      "share/fish/vendor_completions.d/nb.fish"))))
     (propagated-inputs (list git))
     (home-page "https://xwmx.github.io/nb/")
     (synopsis "Plain-text note-taking, bookmarking, and archiving CLI")

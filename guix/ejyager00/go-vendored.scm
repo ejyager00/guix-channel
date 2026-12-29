@@ -2,7 +2,6 @@
 ;;; Copyright © 2026 Franz Geffke <mail@gofranz.com>.
 
 (define-module (ejyager00 go-vendored)
-  #:use-module (guix download)
   #:use-module (guix gexp)
   #:use-module (guix git-download)
   #:use-module (guix packages)

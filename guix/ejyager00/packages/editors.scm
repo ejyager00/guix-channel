@@ -2,7 +2,6 @@
   #:use-module (guix packages)
   #:use-module (guix download)
   #:use-module (guix gexp)
-  #:use-module (guix utils)
   #:use-module ((guix licenses) #:prefix license:)
   #:use-module (nonguix build-system binary)
   #:use-module (gnu packages bash)

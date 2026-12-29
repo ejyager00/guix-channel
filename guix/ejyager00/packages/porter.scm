@@ -1,7 +1,6 @@
 (define-module (ejyager00 packages porter)
   #:use-module (guix packages)
   #:use-module (guix git-download)
-  #:use-module (guix gexp)
   #:use-module (guix build-system meson)
   #:use-module ((guix licenses) #:prefix license:)
   #:use-module (gnu packages glib)
