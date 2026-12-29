@@ -17,16 +17,16 @@
   ;; It leaves the revision alone, so bump that by hand.
   (package
     (name "hoi4-game-tracker")
-    (version (git-version "0.3.0" "0" "7eeb0cdc17a68fa6602ba1aa6dc7d594f6f8e807"))
+    (version (git-version "0.3.0" "1" "ec42157b063f7cb39a5a4436bc55fc916e18e20d"))
     (source
      (origin
        (method git-fetch)
        (uri (git-reference
              (url "https://git.yager.me/eric/hoi4-game-tracker")
-             (commit "7eeb0cdc17a68fa6602ba1aa6dc7d594f6f8e807")))
+             (commit "ec42157b063f7cb39a5a4436bc55fc916e18e20d")))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "0w9c76bri7dn1imphwcx90kjyc2k45yqampyxnq6ilkdmv5z7rfj"))))
+        (base32 "06yddhvaj9b89gdyz833b52i05c65vw0sjzzs7z084hqkia9g720"))))
     (build-system gnu-build-system)
     (arguments
      (list
@@ -38,7 +38,16 @@
           (delete 'configure)
           (add-before 'check 'set-home
             (lambda _
-              (setenv "HOME" (getcwd)))))))
+              (setenv "HOME" (getcwd))))
+          (add-after 'install 'fix-desktop-file
+            (lambda _
+              (substitute* (string-append
+                            #$output "/share/applications/"
+                            "org.hoi4.GameTracker.desktop")
+                (("^Exec=env GSK_RENDERER=cairo hoi4-game-tracker")
+                 (string-append "Exec=" (which "env")
+                                " GSK_RENDERER=cairo "
+                                #$output "/bin/hoi4-game-tracker"))))))))
     ;; dbus: the tests run a private bus with a mock screen sharing portal.
     (native-inputs (list dbus pkg-config))
     ;; xz: gtk4.pc needs liblzma.pc (via libtiff), which gtk does not propagate.
