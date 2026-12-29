@@ -6,7 +6,9 @@
   #:use-module (guix build-system gnu)
   #:use-module ((guix licenses) #:prefix license:)
   #:use-module (gnu packages compression)
+  #:use-module (gnu packages glib)
   #:use-module (gnu packages gtk)
+  #:use-module (gnu packages linux)
   #:use-module (gnu packages pkg-config))
 
 (define-public hoi4-game-tracker
@@ -15,16 +17,16 @@
   ;; It leaves the revision alone, so bump that by hand.
   (package
     (name "hoi4-game-tracker")
-    (version (git-version "0.2.0" "2" "2b398f2a13fd076e4cc24bebe2b11b67004dc650"))
+    (version (git-version "0.3.0" "0" "7eeb0cdc17a68fa6602ba1aa6dc7d594f6f8e807"))
     (source
      (origin
        (method git-fetch)
        (uri (git-reference
              (url "https://git.yager.me/eric/hoi4-game-tracker")
-             (commit "2b398f2a13fd076e4cc24bebe2b11b67004dc650")))
+             (commit "7eeb0cdc17a68fa6602ba1aa6dc7d594f6f8e807")))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "18p3d0n8n155jcbxwx61fmfimn8i981wvl93hbkz5pwfspcwkirp"))))
+        (base32 "0w9c76bri7dn1imphwcx90kjyc2k45yqampyxnq6ilkdmv5z7rfj"))))
     (build-system gnu-build-system)
     (arguments
      (list
@@ -37,9 +39,10 @@
           (add-before 'check 'set-home
             (lambda _
               (setenv "HOME" (getcwd)))))))
-    (native-inputs (list pkg-config))
+    ;; dbus: the tests run a private bus with a mock screen sharing portal.
+    (native-inputs (list dbus pkg-config))
     ;; xz: gtk4.pc needs liblzma.pc (via libtiff), which gtk does not propagate.
-    (inputs (list gtk xz))
+    (inputs (list gtk pipewire xz))
     (properties '((git-head . "master")))
     (home-page "https://git.yager.me/eric/hoi4-game-tracker")
     (synopsis "Second-monitor run tracker for Hearts of Iron IV nation guides")
