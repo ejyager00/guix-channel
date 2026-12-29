@@ -42,4 +42,4 @@
      "Fresh is a terminal text editor with VS Code-style keybindings, mouse
 support, a command palette, LSP integration, and a TypeScript plugin system.
 This package repackages the upstream prebuilt binary.")
-    (license license:gpl2)))
+    (license license:gpl3+)))
