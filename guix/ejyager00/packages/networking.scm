@@ -42,6 +42,12 @@
       #:unpack-path "tailscale.com"
       #:install-source? #f
       #:tests? #f
+      ;; As upstream's build_dist.sh does; otherwise the version is reported
+      ;; as "x.y.z-ERR-BuildInfo".
+      #:build-flags
+      #~(list (string-append
+               "-ldflags=-X tailscale.com/version.longStamp=" #$version
+               " -X tailscale.com/version.shortStamp=" #$version))
       #:go go-1.27))
     (home-page "https://tailscale.com")
     (synopsis "Tailscale VPN client")
@@ -50,25 +56,13 @@ This package provides the Tailscale client command-line interface.")
     (license license:bsd-3)))
 
 (define-public tailscaled
-  (let ((import-path "tailscale.com/cmd/tailscaled"))
-    (package
-      (inherit tailscale)
-      (name "tailscaled")
-      (arguments
-       (substitute-keyword-arguments (package-arguments tailscale)
-         ((#:import-path _ #f) import-path)
-         ((#:phases phases #~%standard-phases)
-          #~(modify-phases #$phases
-              (replace 'build
-                (lambda _
-                  (unsetenv "GO111MODULE")
-                  (with-directory-excursion "src/tailscale.com"
-                    (invoke "go" "build" "-o" "tailscaled" #$import-path))))
-              (replace 'install
-                (lambda _
-                  (install-file "src/tailscale.com/tailscaled"
-                                (string-append #$output "/bin"))))))))
-      (synopsis "Tailscale VPN daemon")
-      (description "Tailscale is a zero-config VPN based on WireGuard.
+  (package
+    (inherit tailscale)
+    (name "tailscaled")
+    (arguments
+     (substitute-keyword-arguments (package-arguments tailscale)
+       ((#:import-path _) "tailscale.com/cmd/tailscaled")))
+    (synopsis "Tailscale VPN daemon")
+    (description "Tailscale is a zero-config VPN based on WireGuard.
 This package provides the Tailscale daemon (tailscaled) which manages
-the VPN connection."))))
+the VPN connection.")))
