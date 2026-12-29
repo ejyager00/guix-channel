@@ -2,7 +2,7 @@
 ;;; Adapted from (nongnu packages chrome) in nonguix.
 
 (define-module (ejyager00 packages brave)
-  #:use-module (gnu packages base)
+  #:use-module (gnu packages bash)
   #:use-module (gnu packages compression)
   #:use-module (gnu packages curl)
   #:use-module (gnu packages fonts)
@@ -99,7 +99,8 @@
                 (wrap-program exe
                   '("CHROME_WRAPPER" = ("brave-origin")))))))))
     (inputs
-     (list bzip2
+     (list bash-minimal
+           bzip2
            curl
            flac
            font-liberation

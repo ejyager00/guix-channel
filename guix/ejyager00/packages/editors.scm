@@ -5,6 +5,7 @@
   #:use-module (guix utils)
   #:use-module ((guix licenses) #:prefix license:)
   #:use-module (nonguix build-system binary)
+  #:use-module (gnu packages bash)
   #:use-module (gnu packages gcc)
   #:use-module (gnu packages version-control)
   #:use-module (gnu packages compression))
@@ -35,7 +36,7 @@
               (wrap-program (string-append #$output "/bin/fresh")
                 `("PATH" ":" prefix
                   (,(string-append #$(this-package-input "git") "/bin")))))))))
-    (inputs (list `(,gcc "lib") git xz))
+    (inputs (list `(,gcc "lib") bash-minimal git xz))
     (home-page "https://getfresh.dev")
     (synopsis "Terminal-based IDE and text editor")
     (description
