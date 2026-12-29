@@ -38,8 +38,7 @@
             (lambda _
               (invoke "make" "install-man" "PYTHON=python3"
                       (string-append "PREFIX=" #$output)))))))
-    (native-inputs
-     (list python-pytest python-setuptools python-wheel))
+    (native-inputs (list python-pytest python-setuptools))
     (propagated-inputs (list procps))
     (home-page "https://github.com/danielrobbins/keychain")
     (synopsis "Manager for ssh-agent and gpg-agent with key caching")

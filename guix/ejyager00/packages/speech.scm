@@ -22,7 +22,7 @@
         (base32 "05ry8csn47x4f4z6mjijfl2qkphbrk1v37nw9ihbq08xyl2br8l8"))))
     (build-system pyproject-build-system)
     (native-inputs
-     (list python-pytest python-setuptools python-setuptools-scm python-wheel))
+     (list python-pytest python-setuptools python-setuptools-scm))
     (home-page "https://github.com/fphammerle/python-dlinfo")
     (synopsis "Python wrapper for libc's dlinfo")
     (description
@@ -69,7 +69,7 @@ from.")
                   (format #f "~s"
                           (search-input-file inputs "lib/libespeak-ng.so"))
                   "\n" all))))))))
-    (native-inputs (list python-pytest python-setuptools python-wheel))
+    (native-inputs (list python-pytest python-setuptools))
     (inputs (list espeak-ng))
     (propagated-inputs
      (list python-attrs python-dlinfo python-joblib python-typing-extensions))
