@@ -17,7 +17,7 @@
 ;;;   (git-head . "master")             ;track the tip of this branch
 ;;;
 ;;; for git-fetch packages pinned with `git-version'.  `guix refresh -u'
-;;; rewrites the commit and hash but not the revision in the enclosing `let':
+;;; rewrites the commit and hash but not the revision passed to `git-version':
 ;;; bump that by hand.
 ;;;
 ;;;   (dependent-go-mod . "charm.land/glow/v3")
