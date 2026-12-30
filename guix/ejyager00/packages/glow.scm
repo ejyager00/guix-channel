@@ -5,6 +5,7 @@
   #:use-module (guix build-system go)
   #:use-module ((guix licenses) #:prefix license:)
   #:use-module (gnu packages golang-build)
+  #:use-module (gnu packages golang-check)
   #:use-module (gnu packages golang-web)
   #:use-module (gnu packages golang-xyz))
 
@@ -72,6 +73,44 @@
      "Glamour renders Markdown documents and templates on ANSI compatible
 terminals.  It supports custom stylesheets and comes with a set of default
 themes.")
+    (license license:expat)))
+
+(define-public go-github-com-alecthomas-chroma-v3
+  (package
+    (name "go-github-com-alecthomas-chroma-v3")
+    (version "3.0.0")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/alecthomas/chroma")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "12qffaddnvk3llwnqbxy8jhz54q2a0ys58ij05iqk0zv79pb9cmg"))
+       (snippet
+        #~(begin
+            (use-modules (guix build utils))
+            ;; Submodules with their own go.mod files.
+            (delete-file-recursively "cmd")))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/alecthomas/chroma/v3"
+      ;; The 'patch-source-shebangs' phase alters the input of this test.
+      #:test-flags
+      #~(list "-skip" "TestLexers$/^Awk$/testdata/^awk\\.actual$")))
+    (native-inputs
+     (list go-github-com-alecthomas-assert-v2
+           go-github-com-alecthomas-repr))
+    (propagated-inputs
+     (list go-github-com-dlclark-regexp2-v2))
+    (properties %glow-dependency-properties)
+    (home-page "https://github.com/alecthomas/chroma")
+    (synopsis "General purpose syntax highlighter in pure Go")
+    (description
+     "Chroma takes source code and other structured text and converts it into
+syntax highlighted HTML, ANSI-coloured text, and other formats.")
     (license license:expat)))
 
 (define-public go-github-com-caarlos0-env-v11
