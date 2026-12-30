@@ -126,6 +126,34 @@ editors from a Go program, honoring the @code{VISUAL} and @code{EDITOR}
 environment variables.")
     (license license:expat)))
 
+(define-public go-github-com-dlclark-regexp2-v2
+  (package
+    (name "go-github-com-dlclark-regexp2-v2")
+    (version "2.10.1")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/dlclark/regexp2")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "1kbxq79dy6b325vmn6si1d1mpfl91gb7pcq8f05qpf3n93lm9kl2"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/dlclark/regexp2/v2"
+      ;; Time-sensitive tests, skipped for version 1 in Guix as well.
+      #:test-flags
+      #~(list "-skip" "TestDeadline|TestStopTimeoutClock")))
+    (properties %glow-dependency-properties)
+    (home-page "https://github.com/dlclark/regexp2")
+    (synopsis "Full featured regular expressions for Go")
+    (description
+     "Regexp2 is a feature-rich regular expression engine for Go, with
+support for backtracking constructs such as lookaround and backreferences.")
+    (license license:expat)))
+
 (define-public go-github-com-muesli-gitcha
   (package
     (name "go-github-com-muesli-gitcha")
