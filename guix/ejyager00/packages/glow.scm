@@ -19,20 +19,16 @@
 (define-public go-charm-land-glamour-v2
   (package
     (name "go-charm-land-glamour-v2")
-    ;; Glow pins this revision for its shared image cache, which is not part
-    ;; of any glamour release yet.
-    (version "2.0.2-0.20261125143641-1dec67b96dcb")
+    (version "2.2.0")
     (source
      (origin
        (method git-fetch)
        (uri (git-reference
              (url "https://github.com/charmbracelet/glamour")
-             ;; The commit is not on any branch, so it can only be fetched by
-             ;; its full hash, which 'go-version->git-ref' cannot provide.
-             (commit "1dec67b96dcbdcea86b50a26b9662870a5516811")))
+             (commit (string-append "v" version))))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "1yjx1vbr229hsakxm9naa29rwcqbsm1ashs1ragk9m261q2919jb"))
+        (base32 "02nyg2sbl0y1xvwzs0bi3xkhhmypfqncfqlwq9jvg6c9x6x2jsgq"))
        (snippet
         #~(begin
             (use-modules (guix build utils))
@@ -41,21 +37,12 @@
     (build-system go-build-system)
     (arguments
      (list
-      #:embed-files #~(list ".*\\.xml")
-      #:import-path "charm.land/glamour/v2"
-      ;; The expected output of these tests is specific to the syntax
-      ;; highlighting of chroma 2.14; Guix has a newer version.
-      #:test-flags
-      #~(list "-skip" (string-join
-                       (list "TestRenderHelpers"
-                             "TestRenderer$/code_block"
-                             "TestRendererIssues/(48|79|107|257)"
-                             "TestTermRenderer"
-                             "TestWithChromaFormatter")
-                       "|"))))
+      #:embed-files #~(list ".*\\.xml" ".*\\.woff")
+      #:import-path "charm.land/glamour/v2"))
     (propagated-inputs
      (list go-charm-land-lipgloss-v2
-           go-github-com-alecthomas-chroma-v2
+           go-github-com-alecthomas-chroma-v3
+           go-github-com-charmbracelet-ultraviolet
            go-github-com-charmbracelet-x-ansi
            go-github-com-charmbracelet-x-exp-golden
            go-github-com-charmbracelet-x-exp-slice
@@ -65,6 +52,7 @@
            go-github-com-yuin-goldmark
            go-github-com-yuin-goldmark-emoji
            go-golang-org-x-image
+           go-golang-org-x-net
            go-golang-org-x-text))
     (properties %glow-dependency-properties)
     (home-page "https://charm.land/glamour")
@@ -314,7 +302,7 @@ closing.")
 (define-public glow
   (package
     (name "glow")
-    (version "3.1.0")
+    (version "3.1.1")
     (source
      (origin
        (method git-fetch)
@@ -323,17 +311,17 @@ closing.")
              (commit (string-append "v" version))))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "1irfagd6yzr4g5av9g6svxd2dakqa5f2m2p4h2k646mi8mnzmc6c"))))
+        (base32 "08qm90pdg8f8s8jzm2s3njj5rm53b1nn24sad1nc28w4lw6ikpfa"))))
     (build-system go-build-system)
     (arguments
      (list
       #:install-source? #f
       #:build-flags
       #~(list (string-append "-ldflags=-X main.Version=" #$version))
-      ;; Needed to include (rather than symlink) the transitive chroma-v2
-      ;; style/lexer XML assets that glamour embeds via go:embed; Go
+      ;; Needed to include (rather than symlink) the transitive chroma-v3
+      ;; style/lexer XML and font assets embedded via go:embed; Go
       ;; rejects symlinked embed targets as "irregular files".
-      #:embed-files #~(list ".*\\.xml")
+      #:embed-files #~(list ".*\\.xml" ".*\\.woff")
       #:import-path %glow-import-path
       #:phases
       #~(modify-phases %standard-phases
